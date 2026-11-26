@@ -1,8 +1,8 @@
-# Multi-Agent Launcher — Multiple Codex Accounts on Windows
+# Multi-Agent Launcher — Multiple IDEs, Agent Harnesses & Accounts
 
-**Run multiple AI coding accounts side by side on Windows.** Launch three isolated Codex desktop profiles from one shortcut, keep separate logins and local history, and arrange your workspace with PowerToys FancyZones.
+**Run multiple AI coding accounts side by side on Windows.** Choose how many isolated Codex desktop profiles to launch from one shortcut, keep separate logins and local history, and arrange your workspace with PowerToys FancyZones.
 
-Looking for **multiple Codex accounts**, **multiple Claude Code accounts**, or a **Google Antigravity multi-account workflow**? Start with the support table and product-specific guides below.
+Looking for **multiple Codex accounts**, **multiple Claude Code accounts**, a **Google Antigravity multi-account workflow**, or a workspace with **multiple IDEs and agent harnesses**? Start with the support table and product-specific guides below.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Larsottojohnsen/multi-agent-launcher?style=flat)](https://github.com/Larsottojohnsen/multi-agent-launcher/stargazers)
@@ -11,12 +11,12 @@ Looking for **multiple Codex accounts**, **multiple Claude Code accounts**, or a
 
 | Tool | Available in this repository | Verification |
 | --- | --- | --- |
-| Codex / ChatGPT desktop | One-click Windows launcher for three isolated accounts | Live launch and repeated-launch checks on Windows |
+| Codex / ChatGPT desktop | Configurable one-click Windows launcher for one or more isolated accounts | Live launch and repeated-launch checks on Windows |
 | Claude Code CLI | PowerShell guide for account-specific `CLAUDE_CONFIG_DIR` sessions | Based on Anthropic's authentication documentation |
 | Claude Desktop | Upstream AI Multi-Instance reference | Upstream integration, separate setup |
 | Google Antigravity | Authentication and workspace research guide | Launcher integration awaiting isolation verification |
 
-The included desktop app is called **Codex Trio**. It uses AI Multi-Instance's profile engine and your installed official ChatGPT client. Community-maintained by Lars Otto Johnsen.
+The desktop entry point is **Multi-Agent Launcher**. Existing Codex Trio shortcuts from earlier repository installs continue to use the same installed launcher path. It uses AI Multi-Instance's profile engine and your installed official ChatGPT client. Community-maintained by Lars Otto Johnsen.
 
 ## Quick start — multiple Codex accounts on Windows
 
@@ -28,9 +28,9 @@ cd multi-agent-launcher
 python setup.py --profiles "Work" "Personal" "Client"
 ```
 
-The installer creates a durable installation under `%LOCALAPPDATA%\CodexTrioLauncher` and adds four desktop shortcuts.
+The installer creates a durable installation under `%LOCALAPPDATA%\CodexTrioLauncher` and adds one shared desktop shortcut plus one shortcut for each selected profile.
 
-- **Codex Trio** opens all three configured profiles.
+- **Multi-Agent Launcher** opens all configured profiles.
 - **Codex - Work**, **Codex - Personal**, and **Codex - Client** open individual profiles.
 
 Open each profile shortcut and sign in with its intended account. Add local projects through **Work in → This computer**, where available in your app version.
@@ -38,6 +38,29 @@ Open each profile shortcut and sign in with its intended account. Add local proj
 For a three-column workspace, install PowerToys, enable FancyZones, select or create a three-zone layout, and hold **Shift** while dragging each profile window into its zone.
 
 **[Follow the complete Codex multi-account setup →](docs/multiple-codex-accounts-windows.md)**
+
+## Choose your account count and upgrade from three to five
+
+Start with a number or supply your own names.
+
+```powershell
+python setup.py --count 5
+python setup.py --profiles "Work" "Personal" "Client" "Research" "Studio"
+```
+
+For an existing installation, choose one upgrade command.
+
+```powershell
+# Keep the current names and add generated names until five are active.
+python setup.py --count 5
+
+# Or append two named accounts to the saved list.
+python setup.py --add-profiles "Research" "Studio"
+```
+
+Existing account directories, saved logins and history are reused. Sign in separately for the new profiles. There is no fixed three-account limit. Your machine's resources and provider permissions determine a practical count.
+
+**[Configure account counts and expand an existing installation →](docs/configure-multiple-agent-accounts.md)**
 
 ## Why keep separate AI agent accounts?
 
@@ -51,6 +74,10 @@ Work, personal projects and client environments often have different accounts, r
 
 Each Codex profile gets its own local Codex and Electron directories. The Windows user, filesystem and local services remain shared. File access follows your Windows and Codex permissions.
 
+## Multiple IDEs and multiple agent harnesses
+
+Build a workspace with account-specific windows, terminal sessions and project directories. The guide explains how client windows, account profiles and agent execution environments fit together, with product-specific support status. [Multiple IDEs and agent harnesses](docs/multiple-ides-agent-harnesses.md).
+
 ## Guides for multiple AI agent accounts
 
 - **[Multiple Codex accounts on Windows](docs/multiple-codex-accounts-windows.md)** — install, sign in, add projects, customize themes, create FancyZones layouts and launch all profiles from one icon.
@@ -62,7 +89,7 @@ Each Codex profile gets its own local Codex and Electron directories. The Window
 
 ```mermaid
 flowchart LR
-    Shortcut[Codex Trio shortcut] --> Launcher[Python launcher]
+    Shortcut[Multi-Agent Launcher shortcut] --> Launcher[Python launcher]
     Launcher --> Engine[AI Multi-Instance engine]
     Engine --> Work[Work profile]
     Engine --> Personal[Personal profile]
@@ -87,7 +114,7 @@ Run setup again without `--profiles` to keep the saved names. Existing shortcuts
 
 ### Can I run multiple Codex accounts at the same time?
 
-The Codex Trio launcher opens three isolated desktop profiles. Sign in separately in each profile and confirm the account shown in the app. Repeated launch requests reused the same three profile processes in our Windows checks.
+Choose the desired count or supply any number of profile names. Each selected desktop profile has separate local state. Sign in separately in each profile and confirm the account shown in the app. Repeated launch requests reused the same three profile processes in our Windows checks.
 
 ### Can I use multiple Claude Code accounts on one computer?
 
@@ -111,7 +138,7 @@ This setup uses manual FancyZones placement with Shift-drag. Automatic per-profi
 
 ### Can I pin the launcher to the taskbar?
 
-Try dragging the **Codex Trio** desktop shortcut onto the taskbar, or use **Pin to taskbar** when Windows offers it. Pinning behavior varies between Windows versions. The desktop shortcut provides the persistent launch target.
+Try dragging the **Multi-Agent Launcher** desktop shortcut onto the taskbar, or use **Pin to taskbar** when Windows offers it. Pinning behavior varies between Windows versions. The desktop shortcut provides the persistent launch target.
 
 ## Troubleshooting
 
@@ -129,9 +156,11 @@ Check the Python target in the shortcut, `manager_path` in your installed `confi
 python -m unittest discover -s tests -v
 ```
 
-The regression tests cover sequential isolated launch calls, continuing after a failed profile, invalid names and configuration validation. They use a simulated manager.
+The regression tests cover one, three, five and ten profile launches, three-to-five upgrades, named additions, duplicate detection, continuing after a failed profile and configuration validation. They use a simulated manager.
 
 The installer was also exercised in a fresh temporary directory and run again against the same installation. A generated shortcut using the public launcher code was tested against three already-open profiles and preserved their root process IDs. The initial local setup also opened three fresh profiles and ran harmless parallel terminal commands. These checks ran on Windows with Python 3.14 and AI Multi-Instance 2.1.0. Claude Code examples and Antigravity integration have separate verification status in their guides.
+
+Account-expansion checks exercised the installed setup command from one to three to five profiles, both generated and named additions, repeat setup and invalid upgrade rejection. Checksums of existing test state were preserved. The installed five-profile launcher and overlapping-click lock were exercised with a simulated engine, so these checks opened no additional authenticated client windows.
 
 ## Contributing
 

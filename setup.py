@@ -1,4 +1,4 @@
-"""Install Codex Trio into a durable per-user directory on Windows."""
+"""Install or expand a configurable Codex multi-account launcher on Windows."""
 
 import argparse
 import importlib
@@ -10,10 +10,11 @@ import subprocess
 import sys
 import tempfile
 
+from profiles import resolve_profiles
+
 
 UPSTREAM_URL = "https://github.com/Zoltak-Dev/ai-multi-instance.git"
 UPSTREAM_REVISION = "6d76e9c372a81565dbc6ac965861a8330c4f51c2"
-DEFAULT_PROFILES = ["Profile 1", "Profile 2", "Profile 3"]
 
 
 def save_shortcut(path, target, arguments, working_directory, icon):
@@ -51,27 +52,38 @@ Write-Output ('Shortcut ready: ' + $env:TRIO_LINK)
 def main():
     if os.name != "nt":
         raise RuntimeError("Setup requires Windows.")
-    parser = argparse.ArgumentParser(description="Install Codex Trio")
-    parser.add_argument("--profiles", nargs=3, metavar="NAME")
+    parser = argparse.ArgumentParser(description="Install or expand Multi-Agent Launcher")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--profiles", nargs="+", metavar="NAME", help="Choose the complete active profile list")
+    selection.add_argument("--count", type=int, metavar="N", help="Set the active profile count, preserving existing names in order")
+    selection.add_argument("--add-profiles", nargs="+", metavar="NAME", help="Append named profiles to the saved list")
     parser.add_argument("--manager-path", type=Path, help="Existing AI Multi-Instance directory")
     parser.add_argument("--install-dir", type=Path)
     parser.add_argument("--no-shortcuts", action="store_true", help="Install without desktop shortcuts")
     args = parser.parse_args()
     root = (args.install_dir or Path(os.environ["LOCALAPPDATA"]) / "CodexTrioLauncher").resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    import msvcrt
+
+    with (root / "setup.lock").open("a+b") as lock:
+        lock.seek(0)
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as error:
+            raise RuntimeError("Another setup is running for this installation. Retry after it finishes.") from error
+        install(args, root)
+
+
+def install(args, root):
     config_path = root / "config.json"
     previous = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
-    profiles = args.profiles or previous.get("profiles", DEFAULT_PROFILES)
-    if (
-        len(profiles) != 3
-        or any(not isinstance(name, str) or not name.strip() for name in profiles)
-        or len({name.casefold() for name in profiles}) != 3
-    ):
-        raise ValueError("Choose three distinct profile names.")
+    if not isinstance(previous, dict):
+        raise ValueError("config.json must contain a JSON object.")
+    profiles = resolve_profiles(previous, args.profiles, args.count, args.add_profiles)
     manager = (args.manager_path or Path(previous.get("manager_path", root / "ai-multi-instance"))).resolve()
-    source = Path(__file__).resolve().parent / "launcher.pyw"
-    if not source.is_file():
-        raise RuntimeError("launcher.pyw must be next to setup.py.")
-    root.mkdir(parents=True, exist_ok=True)
+    source = Path(__file__).resolve().parent
+    if not all((source / name).is_file() for name in ("launcher.pyw", "profiles.py")):
+        raise RuntimeError("launcher.pyw and profiles.py must be next to setup.py.")
     if not manager.exists():
         manager.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".codex-trio-download-", dir=manager.parent) as download:
@@ -99,12 +111,14 @@ def main():
     for name in profiles:
         engine.create_profile(name)
         engine.profile_env(name)
+    for name in ("profiles.py", "launcher.pyw"):
+        target = root / name
+        if source / name != target:
+            temporary = target.with_suffix(".tmp")
+            shutil.copyfile(source / name, temporary)
+            os.replace(temporary, target)
     target = root / "launcher.pyw"
-    if source != target:
-        temporary = target.with_suffix(".tmp")
-        shutil.copyfile(source, temporary)
-        os.replace(temporary, target)
-    config = {"manager_path": str(manager), "profiles": profiles}
+    config = dict(previous, manager_path=str(manager), profiles=profiles)
     temporary = config_path.with_suffix(".tmp")
     temporary.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(temporary, config_path)
@@ -113,13 +127,13 @@ def main():
         if not pythonw.is_file():
             raise RuntimeError("pythonw.exe is missing next to the Python executable.")
         desktop = engine.desktop_dir()
-        save_shortcut(desktop / "Codex Trio.lnk", pythonw, [str(target)], root, exe)
+        save_shortcut(desktop / "Multi-Agent Launcher.lnk", pythonw, [str(target)], root, exe)
         for name in profiles:
             save_shortcut(desktop / f"Codex - {name}.lnk", pythonw,
                           [str(target), "--profile", name], root, exe)
     print(f"Installation ready in {root}")
     print("Profiles: " + ", ".join(profiles))
-    print("Launch Codex Trio and complete sign-in separately for each profile.")
+    print("Launch Multi-Agent Launcher and complete sign-in for each new profile.")
 
 
 if __name__ == "__main__":

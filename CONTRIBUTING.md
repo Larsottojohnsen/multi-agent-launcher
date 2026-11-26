@@ -1,6 +1,6 @@
 # Contributing to Multi-Agent Launcher
 
-Useful contributions include reproducible account-isolation checks, provider adapters, Windows compatibility reports and clearer setup instructions.
+Useful contributions include reproducible account-isolation checks, provider adapters, configurable account-count upgrades, Windows compatibility reports and clearer setup instructions.
 
 ## Report a problem
 
@@ -11,6 +11,10 @@ Open an issue with the affected client and version, Windows version, Python vers
 Describe the supported launch command, account-state selection, credential persistence and repeated-launch behavior. Link the relevant official documentation. Include a reproducible validation for separate accounts, restart behavior and preservation of active sessions.
 
 Claude Code and Antigravity have product-specific guides under `docs/`. Update the support table when an adapter's implementation and verification change.
+
+## Cover profile-count changes
+
+Check a one-profile setup, an existing three-profile configuration, a three-to-five upgrade, named additions, duplicate names and repeated setup. Confirm that earlier profile directories and saved state remain available after changes. Keep IDE and agent harness support status aligned with what has been verified.
 
 ## Run checks
 

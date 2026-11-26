@@ -1,16 +1,17 @@
 # Build a One-Click AI Agent Launcher for Windows
 
-This guide explains how the included Codex Trio startup app installs, configures and opens three profiles. Read it when adapting the launcher for your own accounts or contributing another AI coding tool integration.
+This guide explains how the included Multi-Agent Launcher startup app installs, configures and opens a configurable list of profiles. Read it when adapting the launcher for your own accounts or contributing another AI coding tool integration.
 
 ## Source files
 
 | File | Responsibility |
 | --- | --- |
 | `setup.py` | Install the launcher, obtain the manager, create profile directories and Windows shortcuts |
+| `profiles.py` | Validate account lists and resolve counts or additive upgrades |
 | `launcher.pyw` | Read local configuration, lock the launch sequence and request isolated profile launches |
 | `tests/test_launcher.py` | Check launch order, failure handling and configuration validation |
 
-Both scripts use Python's standard library. Setup requires Git to obtain the profile engine and PowerShell to create `.lnk` files through Windows Script Host's shortcut interface.
+The Python modules use the standard library. Setup requires Git to obtain the profile engine and PowerShell to create `.lnk` files through Windows Script Host's shortcut interface.
 
 ## Install into a durable user directory
 
@@ -32,6 +33,20 @@ For an installation check that creates runtime files and profile directories wit
 python setup.py --install-dir "$env:TEMP\agent-launcher-test" --no-shortcuts
 ```
 
+## Set a count or add accounts later
+
+```powershell
+# Start with five generated profile names.
+python setup.py --count 5
+
+# Grow an existing installation with named profiles.
+python setup.py --add-profiles "Research" "Studio"
+```
+
+`--profiles`, `--count` and `--add-profiles` are mutually exclusive. Setup reuses the saved manager path and names when selection options are omitted. It creates each selected directory before atomically publishing the new configuration. A setup lock prevents concurrent installers from changing one installation at the same time.
+
+The installed `profiles.py` module shares validation between setup and launch. Existing three-profile JSON configurations remain valid. Use setup to install both modules when upgrading an older version.
+
 ## Configure profile names and the manager path
 
 Setup generates a local `config.json` next to the installed launcher.
@@ -43,7 +58,7 @@ Setup generates a local `config.json` next to the installed launcher.
 }
 ```
 
-The launcher requires three distinct names and a manager folder containing `engine.py`. Setup validates Windows-compatible names with the profile engine. Use setup to create any new profile directories and shortcuts.
+The launcher requires one or more distinct names and a manager folder containing `engine.py`. Setup validates Windows-compatible names with the profile engine. Use setup to create any new profile directories and shortcuts.
 
 ## Launch profiles through the existing engine
 
@@ -75,7 +90,7 @@ You can also create a shortcut manually through **Desktop → New → Shortcut**
 "C:\path\to\pythonw.exe" "C:\Users\YOUR_NAME\AppData\Local\CodexTrioLauncher\launcher.pyw"
 ```
 
-Name it **Codex Trio**. To open one configured profile, append these arguments.
+Name it **Multi-Agent Launcher**. To open one configured profile, append these arguments.
 
 ```text
 --profile "Work"
@@ -87,6 +102,7 @@ Setup passes values into PowerShell through environment variables and constructs
 
 | Local runtime path | Contents |
 | --- | --- |
+| `profiles.py` | Validate account lists and resolve counts or additive upgrades |
 | `launcher.pyw` | Installed launch logic |
 | `config.json` | Manager path and profile names |
 | `ai-multi-instance/` | Downloaded profile engine |

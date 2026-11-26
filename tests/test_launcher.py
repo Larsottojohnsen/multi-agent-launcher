@@ -15,17 +15,30 @@ loader.exec_module(launcher)
 
 
 class LauncherTests(unittest.TestCase):
-    def test_launches_three_isolated_profiles_in_order(self):
-        engine = Mock()
-        engine.valid_profile_name.return_value = True
-        names = ["Profile 1", "Profile 2", "Profile 3"]
-        with patch.object(launcher.time, "sleep"):
-            failures = launcher.launch_profiles(engine, names)
-        self.assertEqual(failures, [])
-        self.assertEqual([call.args[0] for call in engine.launch_profile.call_args_list], names)
-        engine.set_app.assert_called_once_with(engine.CODEX, persist=False)
-        engine.launch_account.assert_not_called()
-        engine.close_profile.assert_not_called()
+    def test_launches_any_configured_count_in_order(self):
+        for count in (1, 3, 5, 10):
+            with self.subTest(count=count):
+                engine = Mock()
+                engine.valid_profile_name.return_value = True
+                names = [f"Profile {number}" for number in range(1, count + 1)]
+                with patch.object(launcher.time, "sleep"):
+                    failures = launcher.launch_profiles(engine, names)
+                self.assertEqual(failures, [])
+                self.assertEqual([call.args[0] for call in engine.launch_profile.call_args_list], names)
+                engine.set_app.assert_called_once_with(engine.CODEX, persist=False)
+                engine.launch_account.assert_not_called()
+                engine.close_profile.assert_not_called()
+
+    def test_reads_one_three_and_five_profile_configs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "engine.py").touch()
+            for count in (1, 3, 5):
+                with self.subTest(count=count):
+                    config = {"manager_path": str(root), "profiles": [f"Profile {i}" for i in range(count)]}
+                    path = root / "config.json"
+                    path.write_text(json.dumps(config), encoding="utf-8")
+                    self.assertEqual(launcher.read_config(path), config)
 
     def test_attempts_remaining_profiles_after_a_launch_failure(self):
         engine = Mock()

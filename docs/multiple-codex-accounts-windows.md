@@ -1,8 +1,8 @@
 # Multiple Codex Accounts on Windows
 
-Use three separate ChatGPT/Codex desktop accounts on one Windows PC, open them from one shortcut, and arrange them side by side with PowerToys FancyZones.
+Use your chosen number of separate ChatGPT/Codex desktop accounts on one Windows PC, open them from one shortcut, and arrange them side by side with PowerToys FancyZones.
 
-The included Codex Trio launcher uses the official installed ChatGPT desktop client and a local AI Multi-Instance profile engine. Each profile has its own local app state and Codex directory.
+The included Multi-Agent Launcher uses the official installed ChatGPT desktop client and a local AI Multi-Instance profile engine. Each profile has its own local app state and Codex directory.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ python setup.py --profiles "Work" "Personal" "Client"
 
 The default installation goes into `%LOCALAPPDATA%\CodexTrioLauncher`. Setup downloads a pinned manager version, creates profile directories, installs the launcher and writes desktop shortcuts.
 
-Use `python setup.py` for the default names **Profile 1**, **Profile 2** and **Profile 3**. Later runs without `--profiles` reuse the saved names. Choosing new names creates the corresponding directories. Existing profile folders remain available under the manager.
+Use `python setup.py` for the default names **Profile 1**, **Profile 2** and **Profile 3**. Later runs without `--profiles` reuse the saved names. Use `--count 5` to expand an existing list to five accounts, or `--add-profiles "Research" "Studio"` to append named accounts. Supply any number of names with `--profiles`. Choosing new names creates the corresponding directories. Existing profile folders remain available under the manager.
 
 ### Reuse a manager you already have
 
@@ -45,7 +45,17 @@ Use `python setup.py` for the default names **Profile 1**, **Profile 2** and **P
 python setup.py --manager-path "C:\path\to\ai-multi-instance" --profiles "Work" "Personal" "Client"
 ```
 
-Choose the folder containing `engine.py`. Matching the existing manager path and exact profile names reuses those profiles. The Trio launcher directly requests isolated launches. When using the upstream manager menu, select Codex with `C` and **Isolated profiles** with `H` in version 2.1.0. [Upstream usage](https://github.com/Zoltak-Dev/ai-multi-instance#use).
+Choose the folder containing `engine.py`. Matching the existing manager path and exact profile names reuses those profiles. The launcher directly requests isolated launches. When using the upstream manager menu, select Codex with `C` and **Isolated profiles** with `H` in version 2.1.0. [Upstream usage](https://github.com/Zoltak-Dev/ai-multi-instance#use).
+
+## Expand from three accounts to five
+
+```powershell
+python setup.py --add-profiles "Research" "Studio"
+```
+
+This appends two profiles to the saved list. Existing profile folders remain available, and newly created profiles get their own shortcuts. Open each new shortcut and complete sign-in.
+
+For generated names, use `python setup.py --count 5`. Rerunning setup with no selection options keeps your current list. [Account-count and upgrade guide](configure-multiple-agent-accounts.md).
 
 ## Sign in to each ChatGPT account
 
@@ -76,25 +86,25 @@ Open **Settings → Appearance** in each profile and select **Dark**. Where your
 
 Check text and button readability after changing colors. Theme settings belong to each profile's app data.
 
-## Create a three-column FancyZones layout
+## Create a FancyZones layout for your account count
 
 1. Open PowerToys and enable **FancyZones**.
 2. Open the layout editor and select the intended monitor.
-3. Select a three-column template or create a custom three-zone layout.
+3. Choose a template or custom layout matching the number of visible windows. Three columns suit three profiles. For five, try five columns on a sufficiently wide monitor or a grid across your screens.
 4. Apply the layout.
 5. Hold **Shift** while dragging each window by its title bar into a zone.
 
-Open the individual profile shortcuts one at a time if the windows share the same title. Place Work on the left, Personal in the center and Client on the right. [Microsoft FancyZones instructions](https://learn.microsoft.com/en-us/windows/powertoys/fancyzones).
+Open the individual profile shortcuts one at a time if the windows share the same title. For the three-account example, place Work on the left, Personal in the center and Client on the right. For more accounts, assign each a consistent zone. [Microsoft FancyZones instructions](https://learn.microsoft.com/en-us/windows/powertoys/fancyzones).
 
-The documented configuration uses manual placement. Before adding PowerToys Workspaces, verify that it can consistently identify the three profiles and place them correctly after a full close and reopen. [PowerToys Workspaces](https://learn.microsoft.com/en-us/windows/powertoys/workspaces).
+The documented configuration uses manual placement. Before adding PowerToys Workspaces, verify that it can consistently identify the configured profiles and place them correctly after a full close and reopen. [PowerToys Workspaces](https://learn.microsoft.com/en-us/windows/powertoys/workspaces).
 
 ## Open all accounts when your PC is already running
 
-Double-click **Codex Trio** on your desktop. It requests all three profiles and relies on their separate Electron singletons to reuse running instances.
+Double-click **Multi-Agent Launcher** on your desktop. It requests all configured profiles and relies on their separate Electron singletons to reuse running instances.
 
 Hold **Shift** and move each window into the intended FancyZones column. You can also bring up an individual profile with its own shortcut.
 
-For taskbar access, try dragging **Codex Trio** onto the taskbar or selecting **Pin to taskbar** when Windows offers that action. Verify that the pinned item launches all three. Keep the desktop shortcut as the persistent entry point when pinning is unavailable.
+For taskbar access, try dragging **Multi-Agent Launcher** onto the taskbar or selecting **Pin to taskbar** when Windows offers that action. Verify that the pinned item launches all configured profiles. Keep the desktop shortcut as the persistent entry point when pinning is unavailable.
 
 ## Parallel coding and shared desktop control
 
@@ -105,9 +115,9 @@ For Computer Use on the shared active desktop, use a manual queue. Let one profi
 ## Verify your installation
 
 - Confirm the account, project folder and theme in each window.
-- Click **Codex Trio** again and confirm that existing sessions remain available.
+- Click **Multi-Agent Launcher** again and confirm that existing sessions remain available.
 - Once tasks have finished, close the profile windows and reopen them through the shortcut.
-- Arrange all three with Shift-drag.
+- Arrange each window with Shift-drag.
 - In a local task in each profile, run `Get-Location` and `Write-Output (6 * 7)`. Check for the intended directory and `42`.
 - Try one harmless Notepad task through Computer Use while the others run terminal commands.
 

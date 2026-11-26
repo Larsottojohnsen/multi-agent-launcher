@@ -9,17 +9,14 @@ from pathlib import Path
 import sys
 import time
 
+from profiles import validate_profiles
+
 
 def read_config(path):
     config = json.loads(path.read_text(encoding="utf-8"))
-    profiles = config.get("profiles")
-    if (
-        not isinstance(profiles, list)
-        or len(profiles) != 3
-        or any(not isinstance(name, str) or not name.strip() for name in profiles)
-        or len({name.casefold() for name in profiles}) != 3
-    ):
-        raise ValueError("Choose three distinct profile names in config.json.")
+    if not isinstance(config, dict):
+        raise ValueError("config.json must contain a JSON object.")
+    validate_profiles(config.get("profiles"))
     manager = config.get("manager_path")
     if not isinstance(manager, str) or not (Path(manager) / "engine.py").is_file():
         raise ValueError("manager_path must point to the AI Multi-Instance directory.")
@@ -47,7 +44,7 @@ def main():
     import msvcrt
 
     root = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Launch three isolated Codex profiles")
+    parser = argparse.ArgumentParser(description="Launch your configured isolated Codex profiles")
     parser.add_argument("--profile", help="Launch one configured profile")
     args = parser.parse_args()
     config = read_config(root / "config.json")
@@ -68,7 +65,7 @@ def main():
         failures = launch_profiles(engine, names)
     if failures:
         ctypes.windll.user32.MessageBoxW(
-            0, "\n\n".join(failures), "Codex Trio — launch errors", 0x10
+            0, "\n\n".join(failures), "Multi-Agent Launcher — launch errors", 0x10
         )
         return 1
     return 0
@@ -77,11 +74,11 @@ def main():
 if __name__ == "__main__":
     try:
         if os.name != "nt":
-            raise RuntimeError("Codex Trio requires Windows.")
+            raise RuntimeError("Multi-Agent Launcher requires Windows.")
         sys.exit(main())
     except Exception as error:
         if os.name == "nt":
-            ctypes.windll.user32.MessageBoxW(0, str(error), "Codex Trio", 0x10)
+            ctypes.windll.user32.MessageBoxW(0, str(error), "Multi-Agent Launcher", 0x10)
         else:
             print(str(error), file=sys.stderr)
         sys.exit(1)
