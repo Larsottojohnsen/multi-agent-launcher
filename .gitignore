@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+config.json
+*.lock
+*.lnk
+ai-multi-instance/
+CodexProfiles/
+ClaudeProfiles/
+.codex/
+electron/
+data/
+*.log
+.env
+.env.*
+auth.json
